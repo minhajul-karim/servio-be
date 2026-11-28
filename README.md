@@ -6,7 +6,13 @@ Right now the **auth module is complete**: registration, email verification, log
 
 ## API documentation
 
-The API documents itself. With the server running:
+The API documents itself. Live (hosted on Render, see "Deployment"):
+
+- Docs: <https://servio-be-lt5w.onrender.com/docs>
+- Spec: <https://servio-be-lt5w.onrender.com/openapi.json>
+- Health: <https://servio-be-lt5w.onrender.com/health>
+
+Locally, with the server running:
 
 - **[`/docs`](http://localhost:5000/docs)**: interactive reference. Lists every endpoint with its fields, limits, status codes, error codes and examples, and lets you send test requests from the browser.
 - **[`/openapi.json`](http://localhost:5000/openapi.json)**: the raw OpenAPI 3 spec. Frontend apps can generate TypeScript types from it (for example with `openapi-typescript`).
@@ -72,16 +78,16 @@ Check it's running: `curl http://localhost:<PORT>/health` should return `{"statu
 
 The app checks these on startup (`src/env.ts`) and exits with a clear error if any are missing or invalid.
 
-| Variable             | Required | Default | Notes                                                                                    |
-| -------------------- | -------- | ------- | ---------------------------------------------------------------------------------------- |
-| `DATABASE_URL`       | yes      |         | Postgres connection string                                                               |
-| `PORT`               | no       | `5000`  | Port the API listens on                                                                  |
-| `TRUST_PROXY`        | no       | `0`     | Number of proxies in front of the app. `0` locally, `1` behind one proxy (Render, nginx) |
-| `JWT_SECRET`         | yes      |         | At least 32 characters                                                                   |
-| `FRONTEND_URL`       | yes      |         | Allowed CORS origin, and the base of links in emails (verify email, reset password)      |
-| `BREVO_API_KEY`      | yes      |         | Brevo API key used to send emails                                                        |
-| `MAIL_FROM`          | yes      |         | Sender address, must be verified in Brevo                                                |
-| `BCRYPT_ROUNDS`      | no       | `12`    | Password hashing cost, 4–15. Must be at least 10 outside tests                           |
+| Variable        | Required | Default | Notes                                                                                    |
+| --------------- | -------- | ------- | ---------------------------------------------------------------------------------------- |
+| `DATABASE_URL`  | yes      |         | Postgres connection string                                                               |
+| `PORT`          | no       | `5000`  | Port the API listens on                                                                  |
+| `TRUST_PROXY`   | no       | `0`     | Number of proxies in front of the app. `0` locally, `1` behind one proxy (Render, nginx) |
+| `JWT_SECRET`    | yes      |         | At least 32 characters                                                                   |
+| `FRONTEND_URL`  | yes      |         | Allowed CORS origin, and the base of links in emails (verify email, reset password)      |
+| `BREVO_API_KEY` | yes      |         | Brevo API key used to send emails                                                        |
+| `MAIL_FROM`     | yes      |         | Sender address, must be verified in Brevo                                                |
+| `BCRYPT_ROUNDS` | no       | `12`    | Password hashing cost, 4–15. Must be at least 10 outside tests                           |
 
 Pick a `PORT` that doesn't clash with the frontend's port in `FRONTEND_URL`.
 
@@ -215,9 +221,32 @@ pnpm test
 
 ## CI and code review
 
-- **CI** (`.github/workflows/ci.yml`) runs on every push and pull request: install, Prisma generate, lint, typecheck, build, test. It must pass before merging into `main`.
+- **CI** (`.github/workflows/ci.yml`) runs on every push and pull request: install, Prisma generate, lint, typecheck, build, test. It must pass before merging into `main`. On pushes to `main`, a `deploy` job runs after it passes (see "Deployment").
 - **AI review** (`.github/workflows/claude-review.yml`): comment `@claude review` on a pull request to get an automated review. It's optional and doesn't block merging. Pull requests from forks are skipped.
 - **Dependabot** opens pull requests for dependency and GitHub Actions updates.
+
+## Deployment
+
+The API is live at <https://servio-be-lt5w.onrender.com> (the plain `servio-be` name was taken, so Render added a suffix). It runs on a Render free web service (Singapore), with a Neon free Postgres 16 database (Singapore, direct connection) and the Brevo HTTP API for email.
+
+How a deploy happens:
+
+1. Merge a pull request into `main`.
+2. CI runs the "Lint, typecheck, build & test" job.
+3. If it passes, the `deploy` job calls the Render deploy hook (repo secret `RENDER_DEPLOY_HOOK_URL`).
+4. Render builds the app (`render.yaml`). The start command runs `prisma migrate deploy`, then starts the app.
+
+Render auto-deploy is off, so deploys only come from the hook. The `deploy` job doesn't wait for Render's result: check Render's logs to see if the build worked.
+
+Roll back or redeploy: in the Render dashboard, use **Manual Deploy** (pick a commit or redeploy the latest), or re-run the `deploy` job in GitHub Actions.
+
+Things to know:
+
+- **Secrets** (`DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `BREVO_API_KEY`, `MAIL_FROM`) live only in the Render dashboard, under Environment. The `sync: false` values in `render.yaml` are asked for only when the Blueprint is first created, so a new secret added later must be set by hand in the dashboard.
+- **Cold starts:** the free tier sleeps after about 15 minutes idle. The first request after that can take 50 s or more.
+- **Email links** (`/verify-email?token=...`, `/reset-password?token=...`) point at `FRONTEND_URL`, which is `http://localhost:3000` and has no pages yet. Until the frontend exists, testers copy the token from the email and call the API from `/docs`.
+- **Spam:** mail from the Gmail sender may land in spam until we own a domain.
+- **Brevo key expiry:** the API key expires after 1 year, or 90 days unused. Make a new one in Brevo and update `BREVO_API_KEY` in Render.
 
 ## License
 

@@ -1,10 +1,18 @@
 # Frontend handoff: auth
 
-Screen-level advice for the frontend, grouped by screen. Updated whenever a backend plan has a "Frontend impact" section. Last updated: 2026-11-15.
+Screen-level advice for the frontend, grouped by screen. Updated whenever a backend plan has a "Frontend impact" section. Last updated: 2026-11-28.
 
 **Endpoint details (fields, limits, status codes, error `code`s, example bodies) live at `/docs`.** The raw spec is at `/openapi.json`; feed it to a generator such as `openapi-typescript` to get TypeScript types. This file only covers what to do with the API on each screen.
 
 Branch on an error's `code` where there is one, not on `message`.
+
+## Base URL and setup
+
+- Base URL: `https://servio-be-lt5w.onrender.com`. Docs at `/docs`, spec at `/openapi.json`.
+- **Cold starts:** the free host sleeps after about 15 min idle, and the first request after that can take a minute. Show a loading state and use a timeout of at least 60 s. Don't treat it as an error.
+- **CORS** allows only `FRONTEND_URL`, currently `http://localhost:3000`. Run the frontend dev server on port 3000, or ask for the value to change.
+- **Email links:** the emails link to `/verify-email?token=...` and `/reset-password?token=...` on the frontend. Build both pages to read `token` from the query and call the API.
+- Emails may land in spam until we own a domain. Tell testers to check the spam folder.
 
 ## Register
 

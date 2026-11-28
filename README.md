@@ -25,7 +25,7 @@ For screen-by-screen advice on using the API from a frontend, see [`docs/fronten
 | Validation | Zod 4                                                      |
 | API docs   | OpenAPI built from the Zod schemas, shown with Scalar      |
 | Auth       | JWT access tokens, hashed refresh tokens, bcrypt passwords |
-| Email      | Nodemailer over Gmail                                      |
+| Email      | Brevo HTTP API (plain `fetch`)                             |
 | Tests      | Vitest + Supertest against a real Postgres database        |
 | Tooling    | pnpm, ESLint, Prettier, GitHub Actions                     |
 
@@ -36,7 +36,7 @@ For screen-by-screen advice on using the API from a frontend, see [`docs/fronten
 - Node.js 24 (`nvm use` picks it up from `.nvmrc`)
 - pnpm 10 (`corepack enable` installs the version pinned in `package.json`)
 - Docker, for the local Postgres
-- A Gmail account with an [app password](https://support.google.com/accounts/answer/185833), for sending emails
+- A free [Brevo](https://www.brevo.com) account with a verified sender and an API key, for sending emails
 
 ### Setup
 
@@ -79,8 +79,8 @@ The app checks these on startup (`src/env.ts`) and exits with a clear error if a
 | `TRUST_PROXY`        | no       | `0`     | Number of proxies in front of the app. `0` locally, `1` behind one proxy (Render, nginx) |
 | `JWT_SECRET`         | yes      |         | At least 32 characters                                                                   |
 | `FRONTEND_URL`       | yes      |         | Allowed CORS origin, and the base of links in emails (verify email, reset password)      |
-| `GMAIL_USER`         | yes      |         | Gmail address that sends the emails                                                      |
-| `GMAIL_APP_PASSWORD` | yes      |         | Gmail app password, not your normal password                                             |
+| `BREVO_API_KEY`      | yes      |         | Brevo API key used to send emails                                                        |
+| `MAIL_FROM`          | yes      |         | Sender address, must be verified in Brevo                                                |
 | `BCRYPT_ROUNDS`      | no       | `12`    | Password hashing cost, 4–15. Must be at least 10 outside tests                           |
 
 Pick a `PORT` that doesn't clash with the frontend's port in `FRONTEND_URL`.

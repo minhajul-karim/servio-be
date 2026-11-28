@@ -1,6 +1,6 @@
 # Deployment plan
 
-Status: grilled and approved (2026-11-28), not started
+Status: grilled and approved (2026-11-28); steps 1–3 done (2026-11-28, real-email check deferred to step 4), uncommitted on `feat/deploy`
 
 Goal: every merge to `main` that passes CI deploys the backend to a public URL, so the frontend can be built against it. The docs at `<url>/docs` update with each deploy because the app serves them itself.
 
@@ -103,6 +103,16 @@ Links are built from `FRONTEND_URL` (`/verify-email`, `/reset-password`), and th
 | Build  | `--prod=false` keeps dev tools (TypeScript) the build needs      | Works, but isn't a standard production setup           |
 
 **Picked A (user, 2026-11-28).** The standard production label. Without `--prod=false`, `pnpm install` would skip TypeScript and the build would fail.
+
+## Decision 10: order of the first deploy
+
+Render deploys `main` as soon as the service is created, and the deploy job needs Render's hook URL, so each depends on the other.
+
+|        | A. Neon + Brevo, merge PR, then create Render from `main`, then add the hook secret and re-run the job | B. Create all accounts first, accept a failed first Render deploy |
+| ------ | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Fails  | The deploy job once, with "RENDER_DEPLOY_HOOK_URL secret is not set"                                   | Render's first deploy (old Gmail code on `main`)                   |
+
+**Picked A (user, 2026-11-28).** Every real deploy runs the new code, and the one failure has a clear message.
 
 ## Smaller choices (approved by user, 2026-11-28)
 

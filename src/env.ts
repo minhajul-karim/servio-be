@@ -8,8 +8,8 @@ const envSchema = z
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     JWT_SECRET: z.string().min(32),
     FRONTEND_URL: z.url(),
-    GMAIL_USER: z.email(),
-    GMAIL_APP_PASSWORD: z.string(),
+    BREVO_API_KEY: z.string().min(1),
+    MAIL_FROM: z.email(),
     BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(15).default(12),
   })
   .superRefine((data, ctx) => {

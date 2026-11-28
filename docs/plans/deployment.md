@@ -1,6 +1,6 @@
 # Deployment plan
 
-Status: grilled and approved (2026-11-28); steps 1–3 done (2026-11-28, real-email check deferred to step 4), uncommitted on `feat/deploy`
+Status: all 6 steps done (2026-11-28); live at https://servio-be-lt5w.onrender.com
 
 Goal: every merge to `main` that passes CI deploys the backend to a public URL, so the frontend can be built against it. The docs at `<url>/docs` update with each deploy because the app serves them itself.
 

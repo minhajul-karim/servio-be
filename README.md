@@ -2,7 +2,7 @@
 
 Backend API for **Servio**, a restaurant platform. Companies own brands, brands have stores, stores have staff and menus, and customers order from them.
 
-Right now the **auth module is complete**: registration, email verification, login with an emailed one-time code (OTP), sessions with refresh tokens, and password recovery. The database schema already models companies, brands, stores, staff and menus, but those features have no endpoints yet.
+Right now the **auth module is complete**: registration, email verification, login with an emailed one-time code (OTP), sessions with refresh tokens, and password recovery. Companies, brands and stores now have CRUD endpoints for the super admin, while staff and menus are modeled in the database schema but have no endpoints yet.
 
 ## API documentation
 

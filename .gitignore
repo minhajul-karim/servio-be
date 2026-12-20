@@ -6,3 +6,4 @@ dist
 .vscode
 
 /src/generated/prisma
+coverage

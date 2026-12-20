@@ -23,14 +23,14 @@ Only the pushed HEAD is reviewed. Range: `origin/main...HEAD`.
 Launch the `codebase-reviewer` agent with a self-contained brief (it has no memory of this chat):
 
 - PR number and url, head SHA, range `origin/main...HEAD`.
-- Scratch folder: the session scratchpad if one is given, else `/tmp/codebase-review`. The report goes to `<scratch>/report.md`.
+- It writes no files. Tell it to return, as its final message, the `=== REPORT ===`, `=== PR SUMMARY ===` and `=== LINE COMMENTS ===` parts plus the `Open High findings: N` line, as its instructions define.
 - Read `.claude/skills/codebase-review/checklist.md` first; it is the rule list.
 - Also apply a `/security-review` style focus: injection, authz, secrets, unsafe deserialisation, SSRF, dependency risk.
 - Read-only; it never posts anything.
 
 ## 2. Show the result
 
-Show the agent's short summary and the report path. Do not paste the full report. Follow-ups ("recheck finding 3", "why High?") go to the same agent with SendMessage.
+Scratch folder: the session scratchpad if one is given, else `/tmp/codebase-review`. Save the agent's parts yourself: the report to `<scratch>/report.md` and the PR summary to `<scratch>/summary.md`. Show the user the summary and the report path. Do not paste the full report. Follow-ups ("recheck finding 3", "why High?") go to the same agent with SendMessage.
 
 ## 3. Ask once, then post
 
@@ -40,7 +40,7 @@ Ask the user a single question, listing exactly what will happen:
 2. Post every Medium/Low finding as a line comment inside ONE pull-request review, so "require conversation resolution" counts them.
 3. Set commit status `codebase-review` on the head SHA: `success` only with zero open High/Critical findings, else `failure`.
 
-Only after a clear yes, run these. If the user declines, post nothing.
+Only after a clear yes, write `<scratch>/review.json` and `<scratch>/status.json` from the agent's reply (this session writes them, not the agent), then run these. If the user declines, post nothing.
 
 Summary comment (note its url from the output):
 
@@ -48,7 +48,7 @@ Summary comment (note its url from the output):
 gh pr comment <number> --body-file <scratch>/summary.md
 ```
 
-Review with line comments (write the JSON to `<scratch>/review.json` first; `comments[]` items are `{"path": "...", "line": <n>, "side": "RIGHT", "body": "..."}`; a finding with no usable line goes in `body` instead):
+Review with line comments (`comments[]` items are `{"path": "...", "line": <n>, "side": "RIGHT", "body": "..."}`). A usable line is a line inside a diff hunk of the PR (an added or context line, RIGHT side). Check each against `gh pr diff`; every finding without a usable line goes in the review `body` instead, because one out-of-diff comment makes GitHub reject the whole review with 422:
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/<number>/reviews --input <scratch>/review.json
@@ -56,10 +56,10 @@ gh api repos/{owner}/{repo}/pulls/<number>/reviews --input <scratch>/review.json
 
 where the JSON is `{"commit_id": "<head sha>", "event": "COMMENT", "body": "<review intro + findings without a line>", "comments": [...]}`.
 
-Status:
+Status: write `<scratch>/status.json` as `{"state": "success|failure", "context": "codebase-review", "description": "<=140 chars", "target_url": "<comment url>"}` (never paste model text into the shell), then:
 
 ```bash
-gh api repos/{owner}/{repo}/statuses/<sha> -f state=<success|failure> -f context=codebase-review -f description="<=140 chars" -f target_url=<comment url>
+gh api repos/{owner}/{repo}/statuses/<sha> --input <scratch>/status.json
 ```
 
 ## 4. Hard rules
@@ -69,5 +69,5 @@ gh api repos/{owner}/{repo}/statuses/<sha> -f state=<success|failure> -f context
 - A new push changes the head SHA, so it needs a fresh review (the status is per SHA).
 - Dependabot PRs need a review too.
 - The report stays in scratch; never commit it.
-- The agent's read-only limit is enforced by its instructions only (it has Bash and Write), so check that it wrote nothing but the report.
+- The agent's read-only limit is enforced by its instructions only (it has Bash only, read-only by instruction), so check `git status --porcelain` is still clean after it runs.
 - Never review inline yourself. If the agent is unavailable, say so and stop.

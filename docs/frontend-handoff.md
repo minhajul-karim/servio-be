@@ -1,6 +1,6 @@
-# Frontend handoff: auth
+# Frontend handoff
 
-Screen-level advice for the frontend, grouped by screen. Updated whenever a backend plan has a "Frontend impact" section. Last updated: 2026-11-28.
+Screen-level advice for the frontend, grouped by screen. Updated whenever a backend plan has a "Frontend impact" section. Last updated: 2026-12-20.
 
 **Endpoint details (fields, limits, status codes, error `code`s, example bodies) live at `/docs`.** The raw spec is at `/openapi.json`; feed it to a generator such as `openapi-typescript` to get TypeScript types. This file only covers what to do with the API on each screen.
 
@@ -65,3 +65,11 @@ Branch on an error's `code` where there is one, not on `message`.
 ## Rate limits (any screen)
 
 - `RATE_LIMITED` means too many requests from this network. Show "Too many attempts, try again later". The `RateLimit` response headers tell you when.
+
+## Super admin: companies, brands, stores
+
+- Build three list + form screens: companies, brands, stores. All routes need a `SUPER_ADMIN` token; other users get 403, so hide these screens from them.
+- Pickers feed each other: choose a company, then load its brands (`companyId` filter), then load that brand's stores (`brandId` filter). A brand form needs a company; a store form needs a brand. Neither can be changed after create.
+- "Name already used" (409) goes inline on the name field. Names are unique per parent (company names globally).
+- Delete buttons must show the 409 message when it fails ("remove its brands/stores first", "remove its staff first"). Don't offer a force delete.
+- **Breaking rename:** `selectedRestaurantId` in the `/me` response is now `selectedStoreId`. Regenerate `servio-fe/src/lib/api/schema.d.ts` and fix `features/auth/dal.test.ts` and `features/auth/actions.test.ts`.

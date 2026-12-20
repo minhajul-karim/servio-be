@@ -91,7 +91,7 @@ Only if something could not be verified; say why.
 <5-10 lines for a PR comment: counts per severity, top items, gate results>
 
 === LINE COMMENTS ===
-<one JSON array of the Medium/Low findings: [{"path": "...", "line": <n>, "body": "..."}]; "line" is the line in the new file; use [] if none>
+<one JSON array of the Medium/Low findings: [{"path": "...", "line": <n>, "body": "..."}]; "line" is the line number in the file at the head commit (as `grep -n` / Read shows it), never a position in the diff output, and must be an added or context line of a diff hunk; use [] if none>
 Open High findings: <n>
 ```
 

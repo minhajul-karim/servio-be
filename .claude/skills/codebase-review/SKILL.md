@@ -48,7 +48,7 @@ Summary comment (note its url from the output):
 gh pr comment <number> --body-file <scratch>/summary.md
 ```
 
-Review with line comments (`comments[]` items are `{"path": "...", "line": <n>, "side": "RIGHT", "body": "..."}`). A usable line is a line inside a diff hunk of the PR (an added or context line, RIGHT side). Check each against `gh pr diff`; every finding without a usable line goes in the review `body` instead, because one out-of-diff comment makes GitHub reject the whole review with 422:
+Review with line comments (`comments[]` items are `{"path": "...", "line": <n>, "side": "RIGHT", "body": "..."}`). A usable line is a line inside a diff hunk of the PR (an added or context line, RIGHT side). `line` is the line number in the file at the head commit (as `grep -n` / Read shows it), never a position in the `gh pr diff` output. Check each against `gh pr diff`; every finding without a usable line goes in the review `body` instead, because one out-of-diff comment makes GitHub reject the whole review with 422:
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/<number>/reviews --input <scratch>/review.json
@@ -69,5 +69,5 @@ gh api repos/{owner}/{repo}/statuses/<sha> --input <scratch>/status.json
 - A new push changes the head SHA, so it needs a fresh review (the status is per SHA).
 - Dependabot PRs need a review too.
 - The report stays in scratch; never commit it.
-- The agent's read-only limit is enforced by its instructions only (it has Bash only, read-only by instruction), so check `git status --porcelain` is still clean after it runs.
+- The agent's read-only limit is enforced by its instructions only: it has no Write/Edit tool, but Bash could still write, so check `git status --porcelain` is still clean after it runs.
 - Never review inline yourself. If the agent is unavailable, say so and stop.

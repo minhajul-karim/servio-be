@@ -40,7 +40,7 @@ const publicUserSelect = {
   name: true,
   role: true,
   emailVerified: true,
-  selectedRestaurantId: true,
+  selectedStoreId: true,
 } as const;
 
 export async function register(input: RegisterInput) {

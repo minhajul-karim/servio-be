@@ -156,7 +156,7 @@ describe("me", () => {
 
     expect(res.status).toBe(200);
     expect(Object.keys(bodyOf(res)).sort()).toEqual(
-      ["email", "emailVerified", "id", "name", "role", "selectedRestaurantId"].sort(),
+      ["email", "emailVerified", "id", "name", "role", "selectedStoreId"].sort(),
     );
     expect(res.body).toMatchObject({ id, email, emailVerified: true });
   });

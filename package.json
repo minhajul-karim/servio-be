@@ -13,6 +13,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "test:watch": "vitest",
+    "seed:admin": "ts-node-dev --files --transpile-only --exit-child --respawn=false scripts/seed-admin.ts",
     "typecheck": "tsc --noEmit -p tests/tsconfig.json"
   },
   "keywords": [],

@@ -1,8 +1,8 @@
 # servio-be
 
-Backend API for **Servio**, a restaurant platform. Companies own restaurants, restaurants have staff and menus, and customers order from them.
+Backend API for **Servio**, a restaurant platform. Companies own brands, brands have stores, stores have staff and menus, and customers order from them.
 
-Right now the **auth module is complete**: registration, email verification, login with an emailed one-time code (OTP), sessions with refresh tokens, and password recovery. The database schema already models companies, restaurants, staff and menus, but those features have no endpoints yet.
+Right now the **auth module is complete**: registration, email verification, login with an emailed one-time code (OTP), sessions with refresh tokens, and password recovery. The database schema already models companies, brands, stores, staff and menus, but those features have no endpoints yet.
 
 ## API documentation
 
@@ -199,8 +199,8 @@ Each feature lives in `src/modules/<name>/` and is mounted in `moduleRouters` in
 | `User`                                         | Account with a role: `SUPER_ADMIN`, `COMPANY_OWNER`, `STAFF`, `CUSTOMER` |
 | `Session`                                      | One logged-in device (hashed refresh token + expiry)                     |
 | `PasswordResetToken`, `EmailVerificationToken` | Single-use, hashed, expiring tokens                                      |
-| `Company` → `Restaurant`                       | A company owns many restaurants                                          |
-| `StaffAssignment`                              | Links a staff user to a restaurant as operator, manager or chef          |
+| `Company` → `Brand` → `Store`                  | A company owns brands, a brand has many stores                           |
+| `StaffAssignment`                              | Links a staff user to a store as operator, manager or chef               |
 | `MenuItem` → `VariantGroup` → `VariantOption`  | Menu items with option groups (e.g. size) and price changes              |
 
 To change the schema, edit `prisma/schema.prisma` and run `pnpm exec prisma migrate dev --name <change>`.

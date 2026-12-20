@@ -15,7 +15,7 @@ describe("registration", () => {
     expect(res.status).toBe(201);
     const body = bodyOf<{ email: string; emailVerified: boolean }>(res);
     expect(Object.keys(body).sort()).toEqual(
-      ["email", "emailVerified", "id", "name", "role", "selectedRestaurantId"].sort(),
+      ["email", "emailVerified", "id", "name", "role", "selectedStoreId"].sort(),
     );
     expect(body.email).toBe(email);
     expect(body.emailVerified).toBe(false);

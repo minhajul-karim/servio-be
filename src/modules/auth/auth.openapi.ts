@@ -23,8 +23,8 @@ const UserSchema = z
       example: "CUSTOMER",
     }),
     emailVerified: z.boolean().meta({ example: true }),
-    selectedRestaurantId: z.uuid().nullable().meta({
-      description: "The restaurant the user last selected, or null.",
+    selectedStoreId: z.uuid().nullable().meta({
+      description: "The store the user last selected, or null.",
       example: null,
     }),
   })

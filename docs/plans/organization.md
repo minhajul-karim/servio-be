@@ -1,6 +1,6 @@
 # Organization module plan (Company → Brand → Store)
 
-Status: approved (user, 2026-12-19) after grilling; step 1 done and committed 2026-12-20 (Opus check OK); step 2 done 2026-12-20 (uncommitted)
+Status: approved (user, 2026-12-19) after grilling; step 1 done and committed 2026-12-20 (Opus check OK); step 2 done and committed 2026-12-20; step 3 done 2026-12-20 (uncommitted)
 
 Goal: super admin can create and manage companies, their brands, and each brand's stores. This is the base the menu catalog (module 2) hangs on.
 
@@ -12,6 +12,7 @@ Branch: `feat/organization` (from `main`).
 - `/me` field is now `selectedStoreId` (frontend must regenerate `schema.d.ts`).
 - `seed:admin` uses ts-node-dev (no ts-node installed); `scripts/tsconfig.json` exists for eslint; `tests/tsconfig.json` includes `../scripts`.
 - Step 2 pattern to copy: `src/modules/company/` (routes/controller/service/schema/openapi); service maps Prisma P2002→409, P2003→409 (delete blocked), P2025→404; `tests/helpers/super-admin.ts` exports `superAdminToken()` and `userToken(role)`; add the new paths to `src/docs/openapi.ts` + a tag; mount in `moduleRouters` in `src/app.ts`.
+- Step 3: `src/modules/brand/` copies company; create maps P2003→404 (parent missing), delete maps P2003→409; list filter via `validate(schema, "query")`. Step 4 repeats this with `brandId`, and delete is also blocked by staff assignments (P2003 covers it via Restrict FK).
 
 Study page: `/home/minhajul/Desktop/Claude docs/servio/backend/organization/study-organization.md` (outside the repo; one lesson added after each verified step).
 

@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import authRoutes from "./modules/auth/auth.routes";
+import companyRoutes from "./modules/company/company.routes";
 import { notFoundHandler } from "./common/middlewares/not-found";
 import { errorHandler } from "./common/middlewares/error-handler";
 import { apiReference } from "@scalar/express-api-reference";
@@ -11,6 +12,7 @@ import { env } from "./env";
 
 export const moduleRouters = {
   "/api/auth": authRoutes,
+  "/api/companies": companyRoutes,
 };
 
 const app = express();

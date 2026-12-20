@@ -2,6 +2,7 @@ import { createDocument } from "zod-openapi";
 import { z } from "zod";
 import { authPaths } from "../modules/auth/auth.openapi";
 import { companyPaths } from "../modules/company/company.openapi";
+import { brandPaths } from "../modules/brand/brand.openapi";
 
 const healthPaths = {
   "/health": {
@@ -58,6 +59,10 @@ Every error is \`{ message, code?, retryAfterSeconds?, details? }\`. Branch on \
       name: "Companies",
       description: "Create, list, rename and delete companies. SUPER_ADMIN only.",
     },
+    {
+      name: "Brands",
+      description: "Create, list, rename and delete brands of a company. SUPER_ADMIN only.",
+    },
   ],
   components: {
     securitySchemes: {
@@ -73,5 +78,6 @@ Every error is \`{ message, code?, retryAfterSeconds?, details? }\`. Branch on \
     ...healthPaths,
     ...authPaths,
     ...companyPaths,
+    ...brandPaths,
   },
 });

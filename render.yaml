@@ -6,8 +6,9 @@ services:
     region: singapore
     branch: main
     autoDeployTrigger: "off"
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm exec prisma generate && pnpm build
-    startCommand: pnpm exec prisma migrate deploy && pnpm start
+    # corepack enable fails on Render: /usr/bin is read-only (EROFS)
+    buildCommand: corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm exec prisma generate && corepack pnpm build
+    startCommand: corepack pnpm exec prisma migrate deploy && corepack pnpm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV

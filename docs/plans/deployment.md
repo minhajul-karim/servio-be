@@ -144,8 +144,9 @@ Render deploys `main` as soon as the service is created, and the deploy job need
 ### Step 2: add the Render blueprint (implementer)
 
 - `render.yaml`: one free `web` service named `servio-be`, Node runtime, region `singapore`, branch `main`, `autoDeploy: false`, `healthCheckPath: /health`.
-  - Build: `corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm exec prisma generate && pnpm build`
-  - Start: `pnpm exec prisma migrate deploy && pnpm start`
+  - Build: `corepack pnpm install --frozen-lockfile --prod=false && corepack pnpm exec prisma generate && corepack pnpm build`
+  - Start: `corepack pnpm exec prisma migrate deploy && corepack pnpm start`
+  - Not `corepack enable`: Render's `/usr/bin` is read-only, so it fails with EROFS (fixed 2026-12-21, PR #16).
   - Env vars: `NODE_ENV=production`, `TRUST_PROXY=1`, `NODE_VERSION` matched to `.nvmrc` if Render doesn't read it, and `sync: false` entries for `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, `BREVO_API_KEY`, `MAIL_FROM`.
 - Verify locally: run the build and start commands from a clean `dist/` with `NODE_ENV=production` against the Docker DB.
 
